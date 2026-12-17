@@ -1,0 +1,8 @@
+target/
+.mvn/
+.idea/
+*.iml
+.env
+.env.local
+*.zip
+.DS_Store

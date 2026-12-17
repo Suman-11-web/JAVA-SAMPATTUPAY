@@ -1,0 +1,10 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+sampattupay:
+  api-key: ${SAMPATTUPAY_API_KEY:pk_test_replace_with_your_gateway_key}
+  webhook-secret: ${SAMPATTUPAY_WEBHOOK_SECRET:}
+  base-url: ${SAMPATTUPAY_BASE_URL:https://payloom.pythonanywhere.com}
+  sdk-url: ${SAMPATTUPAY_SDK_URL:https://payloom.pythonanywhere.com/payment.js}
+  webhook-tolerance-seconds: ${SAMPATTUPAY_WEBHOOK_TOLERANCE:300}
+  store-name: ${SAMPATTUPAY_STORE_NAME:SampattuPay Spring Boot Store}

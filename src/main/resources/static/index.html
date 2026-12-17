@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SampattuPay Spring Boot 3 Starter Kit</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --subtle: #f1f5f9; --text: #0f172a;
+      --muted: #475569; --border: #e2e8f0; --primary: #4f46e5; --primary-dark: #4338ca;
+      --primary-soft: #eef2ff; --success: #059669; --success-soft: #ecfdf5;
+      --warning: #d97706; --warning-soft: #fffbeb; --danger: #dc2626; --danger-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg,#15803d,#16a34a); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .95rem; }
+    .tabs { display: flex; gap: 6px; background: var(--subtle); padding: 4px; border-radius: 12px; }
+    .tab-btn { border: none; background: transparent; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: .85rem; color: var(--muted); cursor: pointer; }
+    .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+    .pill { font-size: .75rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
+    .pill.live { background: var(--success-soft); color: var(--success); border: 1px solid #a7f3d0; }
+    .pill.sandbox { background: var(--warning-soft); color: var(--warning); border: 1px solid #fde68a; }
+    .btn { border: none; border-radius: 11px; padding: 9px 15px; font-weight: 700; font-size: .86rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-dark { background: var(--text); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .container { max-width: 1180px; margin: 0 auto; padding: 26px 20px 60px; }
+    .hero { background: linear-gradient(135deg,#14532d 0%,#0f172a 55%,#1e1b4b 100%); color: #fff; border-radius: 22px; padding: 32px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px; align-items: center; margin-bottom: 26px; }
+    .hero h1 { font-size: 1.95rem; line-height: 1.18; margin: 10px 0 12px; letter-spacing: -.03em; }
+    .hero p { color: #cbd5e1; font-size: .95rem; margin-bottom: 18px; }
+    .hero-box { background: rgba(15,23,42,.55); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: .84rem; }
+    .hero-box code { color: #86efac; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-top { height: 140px; padding: 14px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-badge { align-self: flex-start; background: rgba(255,255,255,.22); padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+    .card-emoji { font-size: 2.4rem; align-self: center; }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--subtle); margin-top: auto; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    .endpoint { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px; font-family: ui-monospace, monospace; font-size: .82rem; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .85rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { background: var(--subtle); font-size: .74rem; text-transform: uppercase; color: var(--muted); }
+    .status { font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+    .status.PAID { background: var(--success-soft); color: var(--success); }
+    .status.PENDING, .status.UNDER_REVIEW { background: var(--warning-soft); color: var(--warning); }
+    .status.FAILED { background: var(--danger-soft); color: var(--danger); }
+    .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.52); backdrop-filter: blur(4px); z-index: 50; display: none; justify-content: flex-end; }
+    .backdrop.open { display: flex; }
+    .drawer { width: 100%; max-width: 460px; height: 100%; background: #fff; display: flex; flex-direction: column; }
+    .drawer-head, .drawer-foot { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .drawer-foot { border-bottom: none; border-top: 1px solid var(--border); }
+    .drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .input { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; font-size: .86rem; }
+    .summary { background: var(--subtle); border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 6px; font-size: .86rem; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bump { border: 2px dashed #6366f1; background: var(--primary-soft); border-radius: 12px; padding: 12px; display: flex; gap: 10px; cursor: pointer; font-size: .82rem; }
+    .notice { background: var(--primary-soft); color: var(--primary); padding: 10px 12px; border-radius: 10px; font-size: .83rem; font-weight: 600; }
+    .error { background: var(--danger-soft); color: var(--danger); padding: 10px 12px; border-radius: 10px; font-size: .83rem; font-weight: 600; }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">SB3</div>
+        <div>
+          <div style="font-weight:800;font-size:1.02rem;" id="storeTitle">SampattuPay Spring Boot Store</div>
+          <div style="font-size:.75rem;color:var(--muted);">Java 17 + Spring Boot 3 · MessageDigest.isEqual() HMAC-SHA256</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="store">Storefront</button>
+        <button class="tab-btn" data-tab="orders">Orders (<span id="ordersCount">0</span>)</button>
+        <button class="tab-btn" data-tab="webhooks">Webhooks (<span id="logsCount">0</span>)</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="pill sandbox" id="modePill">Sandbox Demo</span>
+        <button class="btn btn-dark" id="openCartBtn">Cart (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-store">
+      <div class="hero">
+        <div>
+          <span class="pill" style="background:rgba(255,255,255,.14);color:#bbf7d0;">Official Java 17 + Spring Boot 3 Starter Kit</span>
+          <h1>Zero-Fee UPI Checkout with Spring Boot 3 &amp; Raw-Body HMAC Webhooks</h1>
+          <p><code>BigDecimal</code> server totals, Jakarta Validation DTOs, raw <code>byte[]</code> webhook verification via <code>MessageDigest.isEqual()</code>, thread-safe atomic idempotency, and JUnit 5 + MockMvc tests.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="quickTestBtn">⚡ Try ₹1 Live UPI Test Pass</button>
+            <button class="btn btn-outline" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25);" onclick="switchTab('webhooks')">Inspect Webhook Endpoint</button>
+          </div>
+        </div>
+        <div class="hero-box">
+          <div><strong>Checkout Session REST API</strong><br><code>POST /api/checkout/sessions</code></div>
+          <div><strong>Raw byte[] HMAC-SHA256 Webhook</strong><br><code>POST /api/webhooks/sampattupay</code></div>
+          <div><strong>Live Status Polling</strong><br><code>GET /api/orders/{orderId}/status</code></div>
+          <div><strong>JUnit 5 + MockMvc Suite</strong><br><code>mvn test</code></div>
+        </div>
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <section id="tab-orders" class="hidden">
+      <div class="panel">
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <h2>Orders &amp; Verified Receipts</h2>
+            <p style="font-size:.85rem;color:var(--muted);">Managed in thread-safe Spring services and updated atomically via signed webhooks.</p>
+          </div>
+          <button class="btn btn-outline" onclick="refreshServerData()">Refresh</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>UTR / Reference</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-webhooks" class="hidden">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <h2>Spring Boot Raw-Body Webhook Endpoints</h2>
+            <p style="font-size:.85rem;color:var(--muted);">Verifies <code>X-PayLoom-Signature-V2</code> + replay window using <code>MessageDigest.isEqual()</code> on the untouched <code>byte[]</code> payload.</p>
+          </div>
+          <button class="btn btn-outline" onclick="refreshServerData()">Refresh Logs</button>
+        </div>
+        <div class="endpoint">Primary Endpoint: POST /api/webhooks/sampattupay</div>
+        <div class="endpoint">Compatibility Alias: POST /api/webhooks/payloom</div>
+      </div>
+
+      <div class="panel">
+        <h3>Recent Webhook Deliveries</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Event</th><th>Order ID</th><th>Signature</th><th>HTTP</th><th>Note</th></tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="backdrop" id="cartBackdrop" onclick="closeCart()">
+    <div class="drawer" onclick="event.stopPropagation()">
+      <div class="drawer-head">
+        <strong>Checkout &amp; UPI Session</strong>
+        <button class="btn btn-outline" onclick="closeCart()">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-foot" id="drawerFoot"></div>
+    </div>
+  </div>
+
+  <script>
+    let BOOT = { products: [], promoCodes: [], orderBump: { price: 99, badge: '60% OFF', title: '', subtitle: '' }, isLiveKey: false };
+    let cart = [];
+    let includeBump = false;
+    let appliedPromo = '';
+    let activeOrder = null;
+    let activeModalConfig = null;
+    let statusMsg = '';
+    let errMsg = '';
+    let pollTimer = null;
+    let orders = [];
+    let webhookLogs = [];
+
+    const fmtInr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      ['store', 'orders', 'webhooks'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+      if (name !== 'store') refreshServerData();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('openCartBtn').addEventListener('click', openCart);
+    document.getElementById('quickTestBtn').addEventListener('click', () => { if (BOOT.products[0]) addToCart(BOOT.products[0].slug, true); });
+
+    function openCart() { document.getElementById('cartBackdrop').classList.add('open'); renderDrawer(); }
+    function closeCart() { document.getElementById('cartBackdrop').classList.remove('open'); }
+
+    function addToCart(slug, open = false) {
+      const prod = BOOT.products.find(p => p.slug === slug);
+      if (!prod) return;
+      const existing = cart.find(i => i.slug === slug);
+      if (existing) existing.quantity = Math.min(20, existing.quantity + 1);
+      else cart.push({ slug: prod.slug, name: prod.name, price: Number(prod.price), isDigital: prod.isDigital, quantity: 1 });
+      activeOrder = null; activeModalConfig = null; errMsg = '';
+      updateCounts();
+      if (open) openCart();
+    }
+
+    function updateQty(slug, delta) {
+      cart = cart.map(i => i.slug === slug ? { ...i, quantity: i.quantity + delta } : i).filter(i => i.quantity > 0);
+      updateCounts();
+      renderDrawer();
+    }
+
+    function calcTotals() {
+      const itemsSub = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+      const bump = includeBump && cart.length > 0 ? Number(BOOT.orderBump.price) : 0;
+      const sub = Math.round((itemsSub + bump) * 100) / 100;
+      const isDigitalOnly = cart.length > 0 && cart.every(i => i.isDigital) && !includeBump;
+      const promo = (BOOT.promoCodes || []).find(p => p.code === appliedPromo);
+      let discount = 0, freeShip = false;
+      if (promo && sub >= Number(promo.minOrder)) {
+        if (promo.type === 'percent') discount = Math.round((sub * Number(promo.value)) / 100 * 100) / 100;
+        else if (promo.type === 'flat') discount = Math.min(sub, Number(promo.value));
+        else if (promo.type === 'freeship') freeShip = true;
+      }
+      const after = Math.max(0, sub - discount);
+      const shipping = (cart.length === 0 || isDigitalOnly || freeShip || after >= 999) ? 0 : 49;
+      return { sub, discount, shipping, total: cart.length === 0 ? 0 : Math.max(1, Math.round((after + shipping) * 100) / 100) };
+    }
+
+    function updateCounts() {
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.quantity, 0);
+      document.getElementById('ordersCount').textContent = orders.length;
+      document.getElementById('logsCount').textContent = webhookLogs.length;
+    }
+
+    function renderProducts() {
+      document.getElementById('productGrid').innerHTML = BOOT.products.map(p => `
+        <article class="card">
+          <div class="card-top" style="background:${p.accent}">
+            <span class="card-badge">${p.badge}</span>
+            <div class="card-emoji">${p.icon}</div>
+          </div>
+          <div class="card-body">
+            <div class="row" style="font-size:.76rem;color:var(--muted);font-weight:600;">
+              <span>${p.category}</span><span>★ ${Number(p.rating).toFixed(1)}</span>
+            </div>
+            <h3 style="font-size:1rem;">${p.name}</h3>
+            <p style="font-size:.83rem;color:var(--muted);">${p.description}</p>
+            <div class="card-footer">
+              <div><strong>${fmtInr(p.price)}</strong> <span style="font-size:.78rem;color:#94a3b8;text-decoration:line-through;">${fmtInr(p.mrp)}</span></div>
+              <button class="btn btn-primary" style="padding:7px 12px;font-size:.8rem;" onclick="addToCart('${p.slug}', ${p.isDigital ? 'true' : 'false'})">${p.isDigital ? 'Instant ₹1 Pay' : 'Add to Cart'}</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderTables() {
+      updateCounts();
+      document.getElementById('ordersBody').innerHTML = orders.length === 0
+        ? '<tr><td colspan="6" style="color:var(--muted);">No orders yet. Try the ₹1 Live UPI Test Pass on the Storefront tab.</td></tr>'
+        : orders.map(o => `
+          <tr>
+            <td><strong>${o.orderId}</strong></td>
+            <td>${o.customerName}<br><span style="font-size:.74rem;color:var(--muted);">${o.customerEmail}</span></td>
+            <td><strong>${fmtInr(o.totals?.total)}</strong></td>
+            <td><span class="status ${o.paymentStatus}">${o.paymentStatus}</span></td>
+            <td style="font-family:monospace;font-size:.8rem;">${o.utr || '—'}<br><span style="color:var(--muted);">${o.payloomReference || 'Awaiting webhook'}</span></td>
+            <td>${o.paymentStatus !== 'PAID' ? `<button class="btn btn-outline" style="padding:5px 9px;font-size:.76rem;" onclick="simulateWebhook('${o.orderId}')">Simulate Webhook</button>` : '<span style="color:var(--success);font-weight:700;">Verified ✓</span>'}</td>
+          </tr>
+        `).join('');
+
+      document.getElementById('logsBody').innerHTML = webhookLogs.length === 0
+        ? '<tr><td colspan="6" style="color:var(--muted);">No webhook deliveries logged yet.</td></tr>'
+        : webhookLogs.map(l => `
+          <tr>
+            <td style="font-size:.78rem;">${new Date(l.createdAt).toLocaleTimeString('en-IN')}</td>
+            <td><strong>${l.eventName}</strong><br><span style="font-size:.72rem;color:var(--muted);">${l.eventId}</span></td>
+            <td style="font-family:monospace;">${l.orderId}</td>
+            <td><span class="status ${l.signatureValid ? 'PAID' : 'FAILED'}">${l.signatureValid ? 'VALID (' + l.signatureVersion + ')' : 'INVALID'}</span></td>
+            <td>${l.httpStatus}</td>
+            <td style="font-size:.8rem;color:var(--muted);">${l.note}</td>
+          </tr>
+        `).join('');
+    }
+
+    function renderDrawer() {
+      const body = document.getElementById('drawerBody');
+      const foot = document.getElementById('drawerFoot');
+      const t = calcTotals();
+      let html = '';
+      if (statusMsg) html += `<div class="notice">${statusMsg}</div>`;
+      if (errMsg) html += `<div class="error">${errMsg}</div>`;
+      if (activeOrder) {
+        html += `
+          <div style="border:1px solid #c7d2fe;background:#f5f7ff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+            <div class="row"><strong>${activeOrder.orderId}</strong><span class="status ${activeOrder.paymentStatus}">${activeOrder.paymentStatus}</span></div>
+            <div style="font-size:.83rem;color:var(--muted);">Verified Total: <strong>${fmtInr(activeOrder.totals?.total)}</strong>${activeOrder.utr ? ' · UTR: ' + activeOrder.utr : ''}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${activeOrder.paymentStatus !== 'PAID' && activeModalConfig ? `<button class="btn btn-primary" style="flex:1;font-size:.8rem;" onclick="launchSdk()">Open UPI Modal</button>` : ''}
+              ${activeOrder.paymentStatus !== 'PAID' ? `<button class="btn btn-outline" style="flex:1;font-size:.8rem;" onclick="simulateWebhook('${activeOrder.orderId}')">Simulate V2 Webhook</button>` : `<button class="btn btn-primary" style="width:100%;" onclick="window.print()">Print Verified Receipt</button>`}
+            </div>
+          </div>`;
+      }
+      if (cart.length === 0) {
+        html += '<p style="color:var(--muted);font-size:.88rem;">Your cart is empty. Add any product or the ₹1 Live UPI Test Pass.</p>';
+        foot.innerHTML = '';
+      } else {
+        html += cart.map(i => `
+          <div class="row" style="padding:10px;border:1px solid var(--border);border-radius:10px;">
+            <div><strong style="font-size:.86rem;">${i.name}</strong><div style="font-size:.76rem;color:var(--muted);">${fmtInr(i.price)} each</div></div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-outline" style="padding:4px 9px;" onclick="updateQty('${i.slug}',-1)">-</button>
+              <strong>${i.quantity}</strong>
+              <button class="btn btn-outline" style="padding:4px 9px;" onclick="updateQty('${i.slug}',1)">+</button>
+            </div>
+          </div>
+        `).join('');
+        html += `
+          <label class="bump">
+            <input type="checkbox" ${includeBump ? 'checked' : ''} onchange="includeBump=this.checked;renderDrawer()" />
+            <div><strong style="color:var(--primary);">${BOOT.orderBump.badge} · ${BOOT.orderBump.title} (+${fmtInr(BOOT.orderBump.price)})</strong><div style="color:var(--muted);">${BOOT.orderBump.subtitle}</div></div>
+          </label>
+          <div style="display:flex;gap:6px;">
+            <input class="input" id="promoInput" placeholder="Promo (PAYLOOM10, WELCOME200, FREESHIP)" value="${appliedPromo}" />
+            <button class="btn btn-outline" onclick="appliedPromo=document.getElementById('promoInput').value.trim().toUpperCase();renderDrawer()">Apply</button>
+          </div>
+          <input class="input" id="custName" placeholder="Full Name" value="Aarav Sharma" />
+          <input class="input" id="custEmail" placeholder="Email" value="aarav@example.com" />
+          <input class="input" id="custPhone" placeholder="Phone" value="9876543210" />
+          <div class="summary">
+            <div class="row"><span>Subtotal</span><span>${fmtInr(t.sub)}</span></div>
+            ${t.discount > 0 ? `<div class="row" style="color:var(--success);"><span>Discount (${appliedPromo})</span><span>-${fmtInr(t.discount)}</span></div>` : ''}
+            <div class="row"><span>Shipping</span><span>${t.shipping === 0 ? 'FREE' : fmtInr(t.shipping)}</span></div>
+            <div class="row" style="border-top:1px solid var(--border);padding-top:6px;font-weight:800;font-size:1rem;"><span>Total Payable</span><span>${fmtInr(t.total)}</span></div>
+          </div>
+        `;
+        foot.innerHTML = `<button class="btn btn-primary" style="width:100%;padding:12px;" onclick="startCheckout()">⚡ Pay ${fmtInr(t.total)} via SampattuPay UPI</button>`;
+      }
+      body.innerHTML = html;
+    }
+
+    async function startCheckout() {
+      errMsg = ''; statusMsg = 'Creating server-validated Spring Boot CheckoutSession...'; renderDrawer();
+      try {
+        const res = await fetch('/api/checkout/sessions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: cart.map(i => ({ slug: i.slug, quantity: i.quantity })),
+            includeOrderBump: includeBump,
+            promoCode: appliedPromo,
+            customerName: document.getElementById('custName')?.value || 'Aarav Sharma',
+            customerEmail: document.getElementById('custEmail')?.value || 'aarav@example.com',
+            customerPhone: document.getElementById('custPhone')?.value || '9876543210',
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Checkout failed');
+        activeOrder = data.order;
+        activeModalConfig = data.modalConfig;
+        startPolling(activeOrder.orderId);
+        await refreshServerData();
+        if (BOOT.isLiveKey) launchSdk();
+        else { statusMsg = 'Order created! Set SAMPATTUPAY_API_KEY for live UPI or click Simulate V2 Webhook.'; renderDrawer(); }
+      } catch (e) {
+        errMsg = e.message; statusMsg = ''; renderDrawer();
+      }
+    }
+
+    function launchSdk() {
+      if (!activeModalConfig) return;
+      const run = () => {
+        if (!window.PaymentGateway?.pay) { errMsg = 'payment.js unavailable. Use Simulate V2 Webhook below.'; renderDrawer(); return; }
+        window.PaymentGateway.pay({
+          apiKey: activeModalConfig.apiKey,
+          amount: Number(activeModalConfig.amount),
+          title: activeModalConfig.title,
+          orderId: activeModalConfig.orderId,
+          customerName: activeModalConfig.customerName,
+          onPaid: async (d) => {
+            const cap = await fetch('/api/orders/' + encodeURIComponent(activeModalConfig.orderId) + '/capture', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ referenceCode: d?.reference_code || '', utr: d?.utr || '', status: d?.status || 'approved' }),
+            }).then(r => r.json());
+            if (cap.ok) { activeOrder = cap.order; cart = []; statusMsg = 'Payment captured!'; renderDrawer(); refreshServerData(); }
+          },
+        });
+      };
+      if (window.PaymentGateway?.pay) return run();
+      const s = document.createElement('script');
+      s.src = activeModalConfig.sdkUrl; s.async = true; s.onload = run;
+      s.onerror = () => { errMsg = 'Failed to load payment.js'; renderDrawer(); };
+      document.body.appendChild(s);
+    }
+
+    function startPolling(orderId) {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        try {
+          const r = await fetch('/api/orders/' + encodeURIComponent(orderId) + '/status', { cache: 'no-store' });
+          const d = await r.json();
+          if (d.ok && d.paymentStatus === 'PAID') {
+            clearInterval(pollTimer); pollTimer = null;
+            if (activeOrder && activeOrder.orderId === orderId) {
+              activeOrder.paymentStatus = 'PAID'; activeOrder.utr = d.utr; activeOrder.payloomReference = d.payloomReference;
+              cart = []; statusMsg = 'Payment confirmed via live polling!'; renderDrawer();
+            }
+            refreshServerData();
+          }
+        } catch {}
+      }, 2500);
+    }
+
+    async function simulateWebhook(orderId) {
+      const r = await fetch('/api/orders/' + encodeURIComponent(orderId) + '/simulate-webhook', { method: 'POST' }).then(res => res.json());
+      if (r.ok) {
+        if (activeOrder && activeOrder.orderId === orderId) { activeOrder = r.order; cart = []; }
+        statusMsg = `Verified V2 HMAC webhook! Order ${orderId} marked PAID.`;
+        renderDrawer();
+        refreshServerData();
+      }
+    }
+
+    async function refreshServerData() {
+      const r = await fetch('/api/orders', { cache: 'no-store' }).then(res => res.json());
+      if (r.ok) { orders = r.orders || []; webhookLogs = r.webhookLogs || []; renderTables(); }
+    }
+
+    async function init() {
+      const cfg = await fetch('/api/config', { cache: 'no-store' }).then(r => r.json());
+      BOOT = cfg;
+      orders = cfg.orders || [];
+      webhookLogs = cfg.webhookLogs || [];
+      document.getElementById('storeTitle').textContent = cfg.storeName || 'SampattuPay Spring Boot Store';
+      const pill = document.getElementById('modePill');
+      pill.textContent = cfg.isLiveKey ? 'Live UPI Key' : 'Sandbox Demo';
+      pill.className = 'pill ' + (cfg.isLiveKey ? 'live' : 'sandbox');
+      renderProducts();
+      renderTables();
+    }
+
+    init();
+  </script>
+</body>
+</html>
